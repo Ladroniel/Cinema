@@ -1,0 +1,30 @@
+digraph ER {
+    graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.8", fontname="DejaVu Sans", labelloc=t, label="Recommender — logical schema"];
+    node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+    edge [fontname="DejaVu Sans", fontsize=9, color="#526477", arrowsize=0.65];
+    users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#36556e"><TR><TD BGCOLOR="#d9e7f2"><B>users</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>UQ email<BR ALIGN="LEFT"/>created_at</TD></TR></TABLE>>];
+    titles [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#36556e"><TR><TD BGCOLOR="#d9e7f2"><B>titles</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>name<BR ALIGN="LEFT"/>kind<BR ALIGN="LEFT"/>release_year<BR ALIGN="LEFT"/>description<BR ALIGN="LEFT"/>UQ source_key (nullable)</TD></TR></TABLE>>];
+    genres [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#36556e"><TR><TD BGCOLOR="#d9e7f2"><B>genres</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>UQ name</TD></TR></TABLE>>];
+    ratings [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>ratings</B></TD></TR><TR><TD ALIGN="LEFT">PK FK user_id<BR ALIGN="LEFT"/>PK FK title_id<BR ALIGN="LEFT"/>score<BR ALIGN="LEFT"/>created_at<BR ALIGN="LEFT"/>updated_at</TD></TR></TABLE>>];
+    favorites [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>favorites</B></TD></TR><TR><TD ALIGN="LEFT">PK FK user_id<BR ALIGN="LEFT"/>PK FK title_id</TD></TR></TABLE>>];
+    history [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>history</B></TD></TR><TR><TD ALIGN="LEFT">PK FK user_id<BR ALIGN="LEFT"/>PK FK title_id<BR ALIGN="LEFT"/>watched_at</TD></TR></TABLE>>];
+    collections [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>collections</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>FK user_id<BR ALIGN="LEFT"/>name<BR ALIGN="LEFT"/>UQ (user_id, name)</TD></TR></TABLE>>];
+    collection_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>collection_items</B></TD></TR><TR><TD ALIGN="LEFT">PK FK collection_id<BR ALIGN="LEFT"/>PK FK title_id</TD></TR></TABLE>>];
+    title_genres [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#62768a"><TR><TD BGCOLOR="#e7edf2"><B>title_genres</B></TD></TR><TR><TD ALIGN="LEFT">PK FK title_id<BR ALIGN="LEFT"/>PK FK genre_id</TD></TR></TABLE>>];
+    rating_audit [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8c7657"><TR><TD BGCOLOR="#f1e8da"><B>rating_audit</B></TD></TR><TR><TD ALIGN="LEFT">PK id<BR ALIGN="LEFT"/>user_id (snapshot)<BR ALIGN="LEFT"/>title_id (snapshot)<BR ALIGN="LEFT"/>operation<BR ALIGN="LEFT"/>old_score, new_score<BR ALIGN="LEFT"/>changed_at, db_actor</TD></TR></TABLE>>];
+    users -> ratings [label="1 : N"];
+    users -> favorites [label="1 : N"];
+    users -> history [label="1 : N"];
+    users -> collections [label="1 : N"];
+    titles -> ratings [label="1 : N"];
+    titles -> favorites [label="1 : N"];
+    titles -> history [label="1 : N"];
+    titles -> title_genres [label="1 : N"];
+    genres -> title_genres [label="1 : N"];
+    titles -> collection_items [label="1 : N"];
+    collections -> collection_items [label="1 : N"];
+    ratings -> rating_audit [style=dashed,label="audit trigger"];
+    collection_audit [shape=box,label="collection_audit\nPK id, collection_id, operation\nold_data, new_data, changed_at, db_actor"];
+    collections -> collection_audit [style=dashed,label="audit trigger"];
+    {rank=same; users; titles; genres;}
+}
