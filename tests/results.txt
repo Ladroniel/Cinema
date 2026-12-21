@@ -1,0 +1,19 @@
+psql:database/experiments/verify.sql:69: NOTICE:  Constraints, views, triggers, rollback and permissions: OK
+database/experiments/verify.sql OK
+database/experiments/rules.sql OK
+database/experiments/collection_check.sql OK
+database/experiments/analytics.sql OK
+database/queries.sql OK
+Health, reports and validation OK
+Catalog CRUD and rollback OK
+Ratings, history and recommendations OK
+Favorites OK
+Collections, duplicate and atomic rollback OK
+API OK
+PostgreSQL sessions: 170 171
+API conflict: HTTP 409 OK
+B: conflict 55P03 rollback OK
+A: commit OK, score=5, history rows=1
+READ COMMITTED 5 -> 4 after commit: 4
+REPEATABLE READ 4 -> 4 after commit: 2
+Concurrency OK
