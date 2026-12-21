@@ -1,0 +1,22 @@
+REVOKE ALL ON DATABASE recommender FROM PUBLIC;
+GRANT CONNECT ON DATABASE recommender TO recommender_app;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO recommender_app;
+
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM recommender_app;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM recommender_app;
+GRANT SELECT ON users, titles, genres, title_genres, ratings, favorites, history, collections, collection_items TO recommender_app;
+GRANT INSERT (name, kind, release_year, description), UPDATE (name, kind, release_year, description) ON titles TO recommender_app;
+GRANT DELETE ON titles TO recommender_app;
+GRANT INSERT, DELETE ON title_genres, favorites, collection_items TO recommender_app;
+GRANT INSERT (user_id, title_id, score), UPDATE (score) ON ratings TO recommender_app;
+GRANT DELETE ON ratings TO recommender_app;
+GRANT INSERT (user_id, title_id), UPDATE (watched_at) ON history TO recommender_app;
+GRANT DELETE ON history TO recommender_app;
+GRANT INSERT (user_id, name), UPDATE (name) ON collections TO recommender_app;
+GRANT DELETE ON collections TO recommender_app;
+GRANT USAGE ON SEQUENCE titles_id_seq, collections_id_seq TO recommender_app;
+GRANT SELECT ON title_statistics, title_popularity_snapshot TO recommender_app;
+REVOKE ALL ON FUNCTION touch_rating(), audit_rating(), user_genre_profile(bigint), recommendations(bigint,integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION user_genre_profile(bigint), recommendations(bigint,integer) TO recommender_app;
+GRANT SELECT (rating_count, watched_count, favorite_count, collection_count, last_watched_at) ON user_activity TO recommender_app;
