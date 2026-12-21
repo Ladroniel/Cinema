@@ -1,0 +1,51 @@
+name: cinema-course
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: recommender
+      POSTGRES_USER: recommender
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database:/database:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U recommender -d recommender']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD}
+    volumes:
+      - ./migrations:/migrations:ro
+      - ./database:/database:ro
+      - ./scripts:/scripts:ro
+    entrypoint: [sh, /scripts/migrate.sh]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: '5432'
+      PGDATABASE: recommender
+      PGUSER: recommender_app
+      PGPASSWORD: ${APP_PASSWORD:?set APP_PASSWORD}
+      PGSSLMODE: disable
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  pgdata:

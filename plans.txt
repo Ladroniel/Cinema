@@ -1,0 +1,560 @@
+Timing is on.
+ANALYZE
+Time: 220.820 ms
+Time: 0.295 ms
+Time: 0.283 ms
+Baseline 1: personal history, newest first
+BEGIN
+Time: 0.053 ms
+DROP INDEX
+Time: 0.198 ms
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=271.75..271.78 rows=10 width=16) (actual time=0.129..0.131 rows=10 loops=1)
+   Buffers: shared hit=102
+   ->  Sort  (cost=271.75..272.00 rows=99 width=16) (actual time=0.128..0.129 rows=10 loops=1)
+         Sort Key: watched_at DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=102
+         ->  Bitmap Heap Scan on history  (cost=5.18..269.61 rows=99 width=16) (actual time=0.026..0.116 rows=100 loops=1)
+               Recheck Cond: (user_id = 6)
+               Heap Blocks: exact=96
+               Buffers: shared hit=102
+               ->  Bitmap Index Scan on history_pkey  (cost=0.00..5.16 rows=99 width=0) (actual time=0.013..0.013 rows=100 loops=1)
+                     Index Cond: (user_id = 6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.083 ms
+ Execution Time: 0.232 ms
+(17 rows)
+
+Time: 0.734 ms
+ROLLBACK
+Time: 0.109 ms
+Indexed 1
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..38.17 rows=10 width=16) (actual time=0.013..0.018 rows=10 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using history_user_watched_idx on history  (cost=0.42..374.12 rows=99 width=16) (actual time=0.013..0.017 rows=10 loops=1)
+         Index Cond: (user_id = 6)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.113 ms
+ Execution Time: 0.025 ms
+(9 rows)
+
+Time: 0.272 ms
+Baseline 2: ratings for a title
+BEGIN
+Time: 0.049 ms
+DROP INDEX
+Time: 0.119 ms
+DROP INDEX
+Time: 0.106 ms
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2087.48..2087.73 rows=99 width=12) (actual time=4.688..4.693 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=834
+   ->  Seq Scan on ratings  (cost=0.00..2084.20 rows=99 width=12) (actual time=0.006..4.669 rows=100 loops=1)
+         Filter: (title_id = 15)
+         Rows Removed by Filter: 99916
+         Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.045 ms
+ Execution Time: 4.703 ms
+(12 rows)
+
+Time: 4.950 ms
+ROLLBACK
+Time: 0.110 ms
+Indexed 2
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=290.90..291.15 rows=99 width=12) (actual time=0.099..0.103 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=83
+   ->  Bitmap Heap Scan on ratings  (cost=5.06..287.62 rows=99 width=12) (actual time=0.017..0.083 rows=100 loops=1)
+         Recheck Cond: (title_id = 15)
+         Heap Blocks: exact=81
+         Buffers: shared hit=83
+         ->  Bitmap Index Scan on ratings_title_idx  (cost=0.00..5.04 rows=99 width=0) (actual time=0.007..0.007 rows=100 loops=1)
+               Index Cond: (title_id = 15)
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.081 ms
+ Execution Time: 0.115 ms
+(15 rows)
+
+Time: 0.336 ms
+Baseline 3: release-year range by kind
+BEGIN
+Time: 0.063 ms
+DROP INDEX
+Time: 0.115 ms
+DROP INDEX
+Time: 0.090 ms
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35.26..35.31 rows=20 width=12) (actual time=0.090..0.093 rows=20 loops=1)
+   Buffers: shared hit=16
+   ->  Sort  (cost=35.26..35.40 rows=57 width=12) (actual time=0.090..0.091 rows=20 loops=1)
+         Sort Key: release_year, id
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=16
+         ->  Seq Scan on titles  (cost=0.00..33.75 rows=57 width=12) (actual time=0.005..0.078 rows=58 loops=1)
+               Filter: ((release_year >= 2015) AND (release_year <= 2022) AND (kind = 'series'::text))
+               Rows Removed by Filter: 956
+               Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.057 ms
+ Execution Time: 0.099 ms
+(14 rows)
+
+Time: 0.306 ms
+ROLLBACK
+Time: 0.081 ms
+Indexed 3
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..19.90 rows=20 width=12) (actual time=0.013..0.020 rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Index Only Scan using titles_kind_year_idx on titles  (cost=0.28..56.19 rows=57 width=12) (actual time=0.012..0.018 rows=20 loops=1)
+         Index Cond: ((kind = 'series'::text) AND (release_year >= 2015) AND (release_year <= 2022))
+         Heap Fetches: 20
+         Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=44
+ Planning Time: 0.086 ms
+ Execution Time: 0.027 ms
+(10 rows)
+
+Time: 0.231 ms
+Timing is on.
+ANALYZE
+Time: 222.799 ms
+Time: 0.314 ms
+Time: 0.147 ms
+Baseline 1: personal history, newest first
+BEGIN
+Time: 0.077 ms
+DROP INDEX
+Time: 0.202 ms
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=271.75..271.78 rows=10 width=16) (actual time=0.150..0.152 rows=10 loops=1)
+   Buffers: shared hit=102
+   ->  Sort  (cost=271.75..272.00 rows=99 width=16) (actual time=0.150..0.151 rows=10 loops=1)
+         Sort Key: watched_at DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=102
+         ->  Bitmap Heap Scan on history  (cost=5.18..269.61 rows=99 width=16) (actual time=0.046..0.137 rows=100 loops=1)
+               Recheck Cond: (user_id = 6)
+               Heap Blocks: exact=96
+               Buffers: shared hit=102
+               ->  Bitmap Index Scan on history_pkey  (cost=0.00..5.16 rows=99 width=0) (actual time=0.014..0.014 rows=100 loops=1)
+                     Index Cond: (user_id = 6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.149 ms
+ Execution Time: 0.164 ms
+(17 rows)
+
+Time: 0.593 ms
+ROLLBACK
+Time: 0.150 ms
+Indexed 1
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..38.17 rows=10 width=16) (actual time=0.013..0.018 rows=10 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using history_user_watched_idx on history  (cost=0.42..374.14 rows=99 width=16) (actual time=0.013..0.016 rows=10 loops=1)
+         Index Cond: (user_id = 6)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.071 ms
+ Execution Time: 0.024 ms
+(9 rows)
+
+Time: 0.252 ms
+Baseline 2: ratings for a title
+BEGIN
+Time: 0.050 ms
+DROP INDEX
+Time: 0.184 ms
+DROP INDEX
+Time: 0.223 ms
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2087.48..2087.73 rows=99 width=12) (actual time=4.643..4.648 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=834
+   ->  Seq Scan on ratings  (cost=0.00..2084.20 rows=99 width=12) (actual time=0.007..4.623 rows=100 loops=1)
+         Filter: (title_id = 15)
+         Rows Removed by Filter: 99916
+         Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.056 ms
+ Execution Time: 4.659 ms
+(12 rows)
+
+Time: 5.049 ms
+ROLLBACK
+Time: 0.112 ms
+Indexed 2
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=290.90..291.15 rows=99 width=12) (actual time=0.154..0.158 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=83
+   ->  Bitmap Heap Scan on ratings  (cost=5.06..287.62 rows=99 width=12) (actual time=0.018..0.137 rows=100 loops=1)
+         Recheck Cond: (title_id = 15)
+         Heap Blocks: exact=81
+         Buffers: shared hit=83
+         ->  Bitmap Index Scan on ratings_title_idx  (cost=0.00..5.04 rows=99 width=0) (actual time=0.007..0.007 rows=100 loops=1)
+               Index Cond: (title_id = 15)
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.085 ms
+ Execution Time: 0.170 ms
+(15 rows)
+
+Time: 0.459 ms
+Baseline 3: release-year range by kind
+BEGIN
+Time: 0.052 ms
+DROP INDEX
+Time: 0.142 ms
+DROP INDEX
+Time: 0.171 ms
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35.26..35.31 rows=20 width=12) (actual time=0.091..0.094 rows=20 loops=1)
+   Buffers: shared hit=16
+   ->  Sort  (cost=35.26..35.40 rows=57 width=12) (actual time=0.091..0.092 rows=20 loops=1)
+         Sort Key: release_year, id
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=16
+         ->  Seq Scan on titles  (cost=0.00..33.75 rows=57 width=12) (actual time=0.005..0.079 rows=58 loops=1)
+               Filter: ((release_year >= 2015) AND (release_year <= 2022) AND (kind = 'series'::text))
+               Rows Removed by Filter: 956
+               Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.066 ms
+ Execution Time: 0.101 ms
+(14 rows)
+
+Time: 0.389 ms
+ROLLBACK
+Time: 0.073 ms
+Indexed 3
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..19.90 rows=20 width=12) (actual time=0.013..0.022 rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Index Only Scan using titles_kind_year_idx on titles  (cost=0.28..56.19 rows=57 width=12) (actual time=0.013..0.020 rows=20 loops=1)
+         Index Cond: ((kind = 'series'::text) AND (release_year >= 2015) AND (release_year <= 2022))
+         Heap Fetches: 20
+         Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=44
+ Planning Time: 0.098 ms
+ Execution Time: 0.030 ms
+(10 rows)
+
+Time: 0.312 ms
+Timing is on.
+ANALYZE
+Time: 206.569 ms
+Time: 0.272 ms
+Time: 0.117 ms
+Baseline 1: personal history, newest first
+BEGIN
+Time: 0.053 ms
+DROP INDEX
+Time: 0.162 ms
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=271.75..271.78 rows=10 width=16) (actual time=0.119..0.121 rows=10 loops=1)
+   Buffers: shared hit=102
+   ->  Sort  (cost=271.75..272.00 rows=99 width=16) (actual time=0.119..0.119 rows=10 loops=1)
+         Sort Key: watched_at DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=102
+         ->  Bitmap Heap Scan on history  (cost=5.18..269.61 rows=99 width=16) (actual time=0.024..0.107 rows=100 loops=1)
+               Recheck Cond: (user_id = 6)
+               Heap Blocks: exact=96
+               Buffers: shared hit=102
+               ->  Bitmap Index Scan on history_pkey  (cost=0.00..5.16 rows=99 width=0) (actual time=0.012..0.012 rows=100 loops=1)
+                     Index Cond: (user_id = 6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.078 ms
+ Execution Time: 0.131 ms
+(17 rows)
+
+Time: 0.462 ms
+ROLLBACK
+Time: 0.140 ms
+Indexed 1
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..38.17 rows=10 width=16) (actual time=0.121..0.126 rows=10 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using history_user_watched_idx on history  (cost=0.42..374.14 rows=99 width=16) (actual time=0.121..0.125 rows=10 loops=1)
+         Index Cond: (user_id = 6)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.065 ms
+ Execution Time: 0.137 ms
+(9 rows)
+
+Time: 0.481 ms
+Baseline 2: ratings for a title
+BEGIN
+Time: 0.091 ms
+DROP INDEX
+Time: 0.140 ms
+DROP INDEX
+Time: 0.100 ms
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2087.48..2087.73 rows=99 width=12) (actual time=4.528..4.533 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=834
+   ->  Seq Scan on ratings  (cost=0.00..2084.20 rows=99 width=12) (actual time=0.006..4.511 rows=100 loops=1)
+         Filter: (title_id = 15)
+         Rows Removed by Filter: 99916
+         Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.051 ms
+ Execution Time: 4.545 ms
+(12 rows)
+
+Time: 4.770 ms
+ROLLBACK
+Time: 0.078 ms
+Indexed 2
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=290.90..291.15 rows=99 width=12) (actual time=0.078..0.083 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=83
+   ->  Bitmap Heap Scan on ratings  (cost=5.06..287.62 rows=99 width=12) (actual time=0.017..0.063 rows=100 loops=1)
+         Recheck Cond: (title_id = 15)
+         Heap Blocks: exact=81
+         Buffers: shared hit=83
+         ->  Bitmap Index Scan on ratings_title_idx  (cost=0.00..5.04 rows=99 width=0) (actual time=0.006..0.007 rows=100 loops=1)
+               Index Cond: (title_id = 15)
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.079 ms
+ Execution Time: 0.094 ms
+(15 rows)
+
+Time: 0.308 ms
+Baseline 3: release-year range by kind
+BEGIN
+Time: 0.039 ms
+DROP INDEX
+Time: 0.111 ms
+DROP INDEX
+Time: 0.134 ms
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35.26..35.31 rows=20 width=12) (actual time=0.089..0.092 rows=20 loops=1)
+   Buffers: shared hit=16
+   ->  Sort  (cost=35.26..35.40 rows=57 width=12) (actual time=0.089..0.090 rows=20 loops=1)
+         Sort Key: release_year, id
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=16
+         ->  Seq Scan on titles  (cost=0.00..33.75 rows=57 width=12) (actual time=0.005..0.077 rows=58 loops=1)
+               Filter: ((release_year >= 2015) AND (release_year <= 2022) AND (kind = 'series'::text))
+               Rows Removed by Filter: 956
+               Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.055 ms
+ Execution Time: 0.099 ms
+(14 rows)
+
+Time: 0.336 ms
+ROLLBACK
+Time: 0.055 ms
+Indexed 3
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..19.90 rows=20 width=12) (actual time=0.012..0.019 rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Index Only Scan using titles_kind_year_idx on titles  (cost=0.28..56.19 rows=57 width=12) (actual time=0.012..0.017 rows=20 loops=1)
+         Index Cond: ((kind = 'series'::text) AND (release_year >= 2015) AND (release_year <= 2022))
+         Heap Fetches: 20
+         Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=44
+ Planning Time: 0.085 ms
+ Execution Time: 0.026 ms
+(10 rows)
+
+Time: 0.228 ms
+Timing is on.
+ANALYZE
+Time: 200.023 ms
+Time: 0.253 ms
+Time: 0.153 ms
+Baseline 1: personal history, newest first
+BEGIN
+Time: 0.040 ms
+DROP INDEX
+Time: 0.157 ms
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=271.75..271.78 rows=10 width=16) (actual time=0.114..0.116 rows=10 loops=1)
+   Buffers: shared hit=102
+   ->  Sort  (cost=271.75..272.00 rows=99 width=16) (actual time=0.113..0.114 rows=10 loops=1)
+         Sort Key: watched_at DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=102
+         ->  Bitmap Heap Scan on history  (cost=5.18..269.61 rows=99 width=16) (actual time=0.024..0.102 rows=100 loops=1)
+               Recheck Cond: (user_id = 6)
+               Heap Blocks: exact=96
+               Buffers: shared hit=102
+               ->  Bitmap Index Scan on history_pkey  (cost=0.00..5.16 rows=99 width=0) (actual time=0.012..0.012 rows=100 loops=1)
+                     Index Cond: (user_id = 6)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.073 ms
+ Execution Time: 0.125 ms
+(17 rows)
+
+Time: 0.401 ms
+ROLLBACK
+Time: 0.067 ms
+Indexed 1
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..38.17 rows=10 width=16) (actual time=0.011..0.014 rows=10 loops=1)
+   Buffers: shared hit=9
+   ->  Index Scan using history_user_watched_idx on history  (cost=0.42..374.14 rows=99 width=16) (actual time=0.010..0.013 rows=10 loops=1)
+         Index Cond: (user_id = 6)
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.056 ms
+ Execution Time: 0.019 ms
+(9 rows)
+
+Time: 0.210 ms
+Baseline 2: ratings for a title
+BEGIN
+Time: 0.038 ms
+DROP INDEX
+Time: 0.094 ms
+DROP INDEX
+Time: 0.094 ms
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2087.48..2087.73 rows=99 width=12) (actual time=4.350..4.355 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=834
+   ->  Seq Scan on ratings  (cost=0.00..2084.20 rows=99 width=12) (actual time=0.005..4.334 rows=100 loops=1)
+         Filter: (title_id = 15)
+         Rows Removed by Filter: 99916
+         Buffers: shared hit=834
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.039 ms
+ Execution Time: 4.365 ms
+(12 rows)
+
+Time: 4.570 ms
+ROLLBACK
+Time: 0.085 ms
+Indexed 2
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=290.90..291.15 rows=99 width=12) (actual time=0.074..0.078 rows=100 loops=1)
+   Sort Key: user_id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=83
+   ->  Bitmap Heap Scan on ratings  (cost=5.06..287.62 rows=99 width=12) (actual time=0.016..0.058 rows=100 loops=1)
+         Recheck Cond: (title_id = 15)
+         Heap Blocks: exact=81
+         Buffers: shared hit=83
+         ->  Bitmap Index Scan on ratings_title_idx  (cost=0.00..5.04 rows=99 width=0) (actual time=0.006..0.006 rows=100 loops=1)
+               Index Cond: (title_id = 15)
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.080 ms
+ Execution Time: 0.089 ms
+(15 rows)
+
+Time: 0.302 ms
+Baseline 3: release-year range by kind
+BEGIN
+Time: 0.039 ms
+DROP INDEX
+Time: 0.105 ms
+DROP INDEX
+Time: 0.138 ms
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=35.26..35.31 rows=20 width=12) (actual time=0.085..0.088 rows=20 loops=1)
+   Buffers: shared hit=16
+   ->  Sort  (cost=35.26..35.40 rows=57 width=12) (actual time=0.085..0.086 rows=20 loops=1)
+         Sort Key: release_year, id
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=16
+         ->  Seq Scan on titles  (cost=0.00..33.75 rows=57 width=12) (actual time=0.004..0.073 rows=58 loops=1)
+               Filter: ((release_year >= 2015) AND (release_year <= 2022) AND (kind = 'series'::text))
+               Rows Removed by Filter: 956
+               Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.055 ms
+ Execution Time: 0.095 ms
+(14 rows)
+
+Time: 0.291 ms
+ROLLBACK
+Time: 0.053 ms
+Indexed 3
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..19.90 rows=20 width=12) (actual time=0.012..0.019 rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Index Only Scan using titles_kind_year_idx on titles  (cost=0.28..56.19 rows=57 width=12) (actual time=0.011..0.017 rows=20 loops=1)
+         Index Cond: ((kind = 'series'::text) AND (release_year >= 2015) AND (release_year <= 2022))
+         Heap Fetches: 20
+         Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=44
+ Planning Time: 0.093 ms
+ Execution Time: 0.026 ms
+(10 rows)
+
+Time: 0.239 ms
